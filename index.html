@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🌈 萌宠奇幻小屋 - 可爱宠物培育乐园</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 背景装饰云朵与星星 -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="cloud cloud-1">☁️</div>
+    <div class="cloud cloud-2">☁️</div>
+    <div class="cloud cloud-3">✨</div>
+    <div class="cloud cloud-4">🌸</div>
+  </div>
+
+  <!-- 1. 领养选宠物界面 (10种超可爱宠物) -->
+  <main id="adopt-screen" class="screen active">
+    <header class="adopt-header">
+      <div class="header-badges">
+        <button id="adopt-sound-btn" class="pill-btn" type="button" title="声音开关">🔊 声音开</button>
+        <button id="adopt-album-btn" class="pill-btn" type="button" title="查看图鉴">📖 宠物图鉴</button>
+      </div>
+      <h1 class="main-title">🌈 萌宠奇幻小屋</h1>
+      <p class="sub-title">有 <strong>10位</strong> 可爱小宝宝在等你哦！点一点听听它们的声音吧~</p>
+    </header>
+
+    <section id="pet-grid" class="pet-grid" aria-label="10种可爱宠物列表"></section>
+
+    <!-- 选好宠物后的命名小弹窗 -->
+    <div id="adopt-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card adopt-confirm-card">
+        <button id="close-adopt-modal" class="close-x" type="button" aria-label="关闭">✕</button>
+        <div id="adopt-preview-svg" class="adopt-preview-svg"></div>
+        <h2 id="adopt-pet-title" class="modal-title">草莓兔</h2>
+        <p id="adopt-pet-desc" class="modal-desc"></p>
+
+        <div class="name-picker">
+          <label for="pet-name-input" class="name-label">给宝宝起个可爱的名字吧：</label>
+          <input id="pet-name-input" class="name-input" type="text" maxlength="10" placeholder="比如：糖糖" />
+          <div class="preset-names" id="preset-names">
+            <button type="button" class="name-chip" data-name="糖糖">🍬 糖糖</button>
+            <button type="button" class="name-chip" data-name="球球">🧶 球球</button>
+            <button type="button" class="name-chip" data-name="布丁">🍮 布丁</button>
+            <button type="button" class="name-chip" data-name="团子">🍡 团子</button>
+            <button type="button" class="name-chip" data-name="星星">⭐ 星星</button>
+          </div>
+        </div>
+
+        <button id="confirm-adopt-btn" class="big-cta-btn" type="button">🎉 带它回家！</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 2. 主养成乐园界面 -->
+  <main id="game-screen" class="screen">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <div class="pet-identity">
+        <span id="stage-badge" class="stage-badge">Lv.1 宝宝期</span>
+        <div class="name-wrap">
+          <h2 id="pet-display-name" class="pet-display-name">糖糖</h2>
+          <span id="pet-stage-title" class="pet-stage-title">奶糖小兔宝</span>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <button id="sound-toggle-btn" class="icon-pill" type="button" title="音效开关">🔊</button>
+        <button id="voice-toggle-btn" class="icon-pill" type="button" title="语音开关">🗣️</button>
+        <button id="album-btn" class="icon-pill" type="button" title="图鉴与贴纸">📖</button>
+        <button id="save-btn" class="icon-pill save-pill" type="button" title="保存进度">💾 <span id="save-text">已保存</span></button>
+        <button id="reset-btn" class="icon-pill danger-pill" type="button" title="清除缓存重新选宠物">🔄 重选</button>
+      </div>
+    </header>
+
+    <!-- 状态与进化进度条 -->
+    <section class="stats-panel" aria-label="宠物状态">
+      <div class="stat-item">
+        <span class="stat-label">🍎 饱饱</span>
+        <div class="stat-track">
+          <div id="bar-hunger" class="stat-fill hunger-fill" style="width: 80%"></div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">💖 开心</span>
+        <div class="stat-track">
+          <div id="bar-happy" class="stat-fill happy-fill" style="width: 80%"></div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">🫧 干净</span>
+        <div class="stat-track">
+          <div id="bar-clean" class="stat-fill clean-fill" style="width: 80%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 进化能量条 -->
+    <section class="evo-panel">
+      <div class="evo-info">
+        <span id="evo-label">⭐ 成长魔法：<strong id="evo-exp-text">0 / 40</strong></span>
+        <span id="evo-next-hint" class="evo-hint">再照顾一会就能进化啦！</span>
+      </div>
+      <div class="evo-track">
+        <div id="bar-exp" class="evo-fill" style="width: 0%"></div>
+      </div>
+      <button id="evolve-btn" class="evolve-btn hidden" type="button">✨ 点击进化变身！✨</button>
+    </section>
+
+    <!-- 宠物互动舞台 -->
+    <section id="pet-stage" class="pet-stage day-mode">
+      <!-- 可点击的窗户/太阳月亮（切换睡觉模式） -->
+      <button id="sky-toggle-btn" class="sky-window" type="button" title="点一点太阳月亮，切换白天/睡觉">
+        <span id="sky-icon">☀️</span>
+        <span id="sky-label" class="sky-label">白天</span>
+      </button>
+
+      <!-- 房间小装饰 -->
+      <div class="room-decor-left" aria-hidden="true">🪴</div>
+      <div class="room-decor-right" aria-hidden="true">🎈</div>
+
+      <!-- 宠物气泡对话 -->
+      <div id="speech-bubble" class="speech-bubble">
+        <span id="speech-text">你好呀！摸摸我吧~</span>
+      </div>
+
+      <!-- 宠物主角容器 (可直接点击或抚摸) -->
+      <div id="pet-actor" class="pet-actor" role="button" tabindex="0" aria-label="抚摸宠物">
+        <div id="pet-svg-wrap" class="pet-svg-wrap"></div>
+      </div>
+
+      <!-- 睡眠小被子遮罩 -->
+      <div id="sleep-blanket" class="sleep-blanket hidden" aria-hidden="true">
+        <div class="blanket-pattern">🌙 ⭐ ☁️</div>
+        <div class="zzz-float">Zzz...</div>
+      </div>
+
+      <!-- 便便/脏污清理区 -->
+      <div id="mess-layer" class="mess-layer"></div>
+
+      <!-- 特效粒子层 (爱心、星星、食物、肥皂泡) -->
+      <div id="fx-layer" class="fx-layer"></div>
+
+      <!-- 互动小游戏层 (吹泡泡 / 接星星 / 皮球) -->
+      <div id="minigame-layer" class="minigame-layer hidden">
+        <div class="minigame-hud">
+          <span id="minigame-title">🫧 点破彩色泡泡！</span>
+          <button id="minigame-close-btn" class="minigame-close" type="button">完成 ✕</button>
+        </div>
+        <div id="minigame-canvas" class="minigame-canvas"></div>
+      </div>
+    </section>
+
+    <!-- 快捷二级选择面板（喂食零食栏 / 互动小游戏选择） -->
+    <div id="sub-tray" class="sub-tray hidden"></div>
+
+    <!-- 底部超大可爱操作栏（专为5岁宝宝设计） -->
+    <nav class="action-dock" aria-label="照顾宠物按钮">
+      <button id="btn-feed" class="action-btn btn-feed" type="button">
+        <span class="btn-emoji">🍓</span>
+        <span class="btn-text">喂食</span>
+      </button>
+      <button id="btn-play" class="action-btn btn-play" type="button">
+        <span class="btn-emoji">🎈</span>
+        <span class="btn-text">互动</span>
+      </button>
+      <button id="btn-clean" class="action-btn btn-clean" type="button">
+        <span class="btn-emoji">🛁</span>
+        <span class="btn-text">清理</span>
+      </button>
+      <button id="btn-pet" class="action-btn btn-pet" type="button">
+        <span class="btn-emoji">✋</span>
+        <span class="btn-text">抚摸</span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- 进化庆祝全屏弹窗 -->
+  <div id="evolve-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card evolve-card">
+      <div class="evolve-rays"></div>
+      <h2 class="evolve-congrats">🎉 哇！进化成功啦！🎉</h2>
+      <div id="evolve-svg-wrap" class="evolve-svg-wrap"></div>
+      <p id="evolve-new-title" class="evolve-new-title">进化成：甜心垂耳兔</p>
+      <p id="evolve-new-desc" class="modal-desc"></p>
+      <button id="evolve-ok-btn" class="big-cta-btn" type="button">🌟 太棒啦！继续玩</button>
+    </div>
+  </div>
+
+  <!-- 宠物图鉴弹窗 -->
+  <div id="album-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card album-card">
+      <button id="close-album-modal" class="close-x" type="button" aria-label="关闭">✕</button>
+      <h2 class="modal-title">📖 我的萌宠图鉴</h2>
+      <p class="modal-desc">照顾过的宠物和进化形态都会记录在这里哦！</p>
+      <div id="album-grid" class="album-grid"></div>
+    </div>
+  </div>
+
+  <!-- 清除缓存 / 重新选择宠物确认弹窗 -->
+  <div id="reset-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card reset-card">
+      <div class="reset-icon">🌈</div>
+      <h2 class="modal-title">要重新选择宠物吗？</h2>
+      <p class="modal-desc">你可以把当前宠物存进图鉴并换一只养，或者清空全部缓存重新开始！</p>
+      <div class="reset-actions">
+        <button id="switch-pet-btn" class="big-cta-btn secondary-cta" type="button">🐾 保留图鉴，换一只养</button>
+        <button id="clear-cache-btn" class="big-cta-btn danger-cta" type="button">🧹 清除全部缓存重来</button>
+        <button id="cancel-reset-btn" class="big-cta-btn cancel-cta" type="button">💖 继续照顾它</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="pets.js"></script>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
